@@ -83,7 +83,7 @@ The model is a Convolutional Neural Network (CNN) built from scratch using Tenso
 
 ## Results
 
-Here are the performance metrics of the improved model on the test set:
+Here are the performance metrics of the model on the test set:
 
 ### Classification Report
 
