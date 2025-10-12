@@ -33,7 +33,7 @@ A deep learning model to classify chest X-ray images into three categories: Norm
    ```
 
 ## Dataset
-The dataset contains chest X-ray images organized into three classes: Normal, Pneumonia, and Tuberculosis. The data is automatically organized into `train`, `test`, and `val` directories by the download script, which are used for training, testing, and validation of the model, respectively.
+The dataset contains chest X-ray images organized into three classes: Normal, Pneumonia, and Tuberculosis. The data is organized into `train`, `test`, and `val` directories.
 
 Download the dataset from Kaggle: [Chest X-Ray Dataset](https://www.kaggle.com/datasets/muhammadrehan00/chest-xray-dataset/data)
 
