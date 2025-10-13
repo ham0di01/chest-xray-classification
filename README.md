@@ -88,21 +88,21 @@ Here are the performance metrics of the model on the test set:
 ```
               precision    recall  f1-score   support
 
-      normal       0.61      0.80      0.69       925
-   pneumonia       0.80      0.95      0.87       580
-tuberculosis       0.92      0.57      0.71      1064
+      normal       0.64      0.71      0.67       925
+   pneumonia       0.78      0.96      0.86       580
+tuberculosis       0.86      0.66      0.74      1064
 
-    accuracy                           0.74      2569
-   macro avg       0.77      0.77      0.75      2569
-weighted avg       0.78      0.74      0.74      2569
+    accuracy                           0.75      2569
+   macro avg       0.76      0.78      0.76      2569
+weighted avg       0.76      0.75      0.74      2569
 ```
 
 ### Confusion Matrix
 
 ```
-[[736 138  51]
- [ 27 550   3]
- [452   2 610]]
+[[661 154 110]
+ [ 16 556   8]
+ [360   7 697]]
 ```
 
 ## Contributing
