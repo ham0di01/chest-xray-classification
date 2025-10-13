@@ -105,10 +105,19 @@ def main():
     model = build_model((IMG_WIDTH, IMG_HEIGHT, 3), num_classes)
     
     print(f"\nStarting training for {EPOCHS} epochs...")
+    # Early stopping to prevent overfitting and save compute
+    early_stopping = tf.keras.callbacks.EarlyStopping(
+        monitor='val_loss',
+        mode='min',
+        patience=3,
+        min_delta=0.0,
+        restore_best_weights=True
+    )
     history = model.fit(
         train_dataset,
         epochs=EPOCHS,
-        validation_data=validation_dataset
+        validation_data=validation_dataset,
+        callbacks=[early_stopping]
     )
     
     # Save model
