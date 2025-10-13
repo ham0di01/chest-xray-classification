@@ -17,7 +17,7 @@ A deep learning model to classify chest X-ray images into three categories: Norm
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/chest-xray-classification.git
+   git clone https://github.com/ham0di01/chest-xray-classification.git
    cd chest-xray-classification
    ```
 
