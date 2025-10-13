@@ -1,9 +1,12 @@
 
+"""
+Chest X-Ray Classification Model Training Script
+"""
 
 import tensorflow as tf
+import os
 
-
-# --- Constants ---
+# Configuration
 IMG_WIDTH, IMG_HEIGHT = 224, 224
 BATCH_SIZE = 32
 EPOCHS = 10
@@ -12,9 +15,7 @@ VAL_DIR = 'val'
 MODEL_SAVE_PATH = 'chest_xray_model.h5'
 
 def build_model(input_shape, num_classes):
-    """
-    Builds a simple CNN model for image classification.
-    """
+    """Build CNN model for chest X-ray classification."""
     model = tf.keras.models.Sequential([
         tf.keras.layers.Conv2D(32, (3, 3), activation='relu', input_shape=input_shape),
         tf.keras.layers.MaxPooling2D(2, 2),
@@ -31,14 +32,29 @@ def build_model(input_shape, num_classes):
         tf.keras.layers.Dense(num_classes, activation='softmax')
     ])
     
-    model.compile(optimizer='adam',
-                  loss='categorical_crossentropy',
-                  metrics=['accuracy'])
+    model.compile(
+        optimizer='adam',
+        loss='categorical_crossentropy',
+        metrics=['accuracy']
+    )
+    
     return model
 
 def main():
-    """Main function to train the model."""
-    # --- Data Loading ---
+    """Main training function."""
+    print("=== Chest X-Ray Classification Model Training ===")
+    
+    # Check if data directories exist
+    if not os.path.exists(TRAIN_DIR):
+        print(f"Error: Training directory '{TRAIN_DIR}' not found!")
+        return
+    
+    if not os.path.exists(VAL_DIR):
+        print(f"Error: Validation directory '{VAL_DIR}' not found!")
+        return
+    
+    # Load datasets
+    print(f"Loading training data from '{TRAIN_DIR}'...")
     train_dataset = tf.keras.utils.image_dataset_from_directory(
         TRAIN_DIR,
         labels='inferred',
@@ -49,6 +65,7 @@ def main():
         seed=123
     )
 
+    print(f"Loading validation data from '{VAL_DIR}'...")
     validation_dataset = tf.keras.utils.image_dataset_from_directory(
         VAL_DIR,
         labels='inferred',
@@ -60,35 +77,50 @@ def main():
 
     class_names = train_dataset.class_names
     num_classes = len(class_names)
+    print(f"Found {num_classes} classes: {class_names}")
 
-    # --- Data Augmentation ---
+    # Data augmentation
     data_augmentation = tf.keras.Sequential([
         tf.keras.layers.RandomFlip("horizontal"),
         tf.keras.layers.RandomRotation(0.1),
         tf.keras.layers.RandomZoom(0.1),
     ])
 
-    # --- Preprocessing and Performance Optimization ---
     def preprocess(image, label):
+        """Normalize pixel values to [0, 1]"""
         image = tf.cast(image, tf.float32) / 255.0
         return image, label
 
-    train_dataset = train_dataset.map(preprocess).map(lambda x, y: (data_augmentation(x, training=True), y)).prefetch(buffer_size=tf.data.AUTOTUNE)
-    validation_dataset = validation_dataset.map(preprocess).prefetch(buffer_size=tf.data.AUTOTUNE)
-
+    # Apply preprocessing
+    train_dataset = train_dataset.map(preprocess).map(
+        lambda x, y: (data_augmentation(x, training=True), y)
+    ).prefetch(buffer_size=tf.data.AUTOTUNE)
     
+    validation_dataset = validation_dataset.map(preprocess).prefetch(
+        buffer_size=tf.data.AUTOTUNE
+    )
+
+    # Build and train model
+    print("Building CNN model...")
     model = build_model((IMG_WIDTH, IMG_HEIGHT, 3), num_classes)
     
-    print("Starting model training...")
+    print(f"\nStarting training for {EPOCHS} epochs...")
     history = model.fit(
         train_dataset,
         epochs=EPOCHS,
         validation_data=validation_dataset
     )
     
-    # --- Save the Model ---
-    print(f"Training complete. Saving model to {MODEL_SAVE_PATH}")
+    # Save model
+    print(f"Saving model to '{MODEL_SAVE_PATH}'...")
     model.save(MODEL_SAVE_PATH)
+    
+    # Print results
+    final_train_acc = history.history['accuracy'][-1]
+    final_val_acc = history.history['val_accuracy'][-1]
+    print(f"Training accuracy: {final_train_acc:.4f}")
+    print(f"Validation accuracy: {final_val_acc:.4f}")
+    print("Training complete!")
 
 if __name__ == '__main__':
     main()
