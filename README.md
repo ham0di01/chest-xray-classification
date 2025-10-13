@@ -63,6 +63,7 @@ To make a prediction on a new image, use the `predict.py` script:
 python predict.py --image /path/to/your/image.jpg
 ```
 
+See the end-to-end inference diagram in [docs/prediction_architecture.md](docs/prediction_architecture.md).
 
 ## Model Architecture
 
