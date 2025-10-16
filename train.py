@@ -10,29 +10,73 @@ from tensorflow.keras import regularizers
 # Configuration
 IMG_WIDTH, IMG_HEIGHT = 224, 224
 BATCH_SIZE = 32
-EPOCHS = 10
+EPOCHS = 25
 TRAIN_DIR = 'train'
 VAL_DIR = 'val'
 MODEL_SAVE_PATH = 'chest_xray_model.h5'
 
 def build_model(input_shape, num_classes):
-    """Build CNN model for chest X-ray classification."""
+    """Build enhanced CNN model for chest X-ray classification."""
     model = tf.keras.models.Sequential([
+        # First Convolutional Block
         tf.keras.layers.Conv2D(32, (3, 3), activation='relu', input_shape=input_shape,
                               kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.Conv2D(32, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
         tf.keras.layers.MaxPooling2D(2, 2),
+        tf.keras.layers.Dropout(0.25),
         
+        # Second Convolutional Block
         tf.keras.layers.Conv2D(64, (3, 3), activation='relu',
                               kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.Conv2D(64, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
         tf.keras.layers.MaxPooling2D(2, 2),
+        tf.keras.layers.Dropout(0.25),
         
+        # Third Convolutional Block
         tf.keras.layers.Conv2D(128, (3, 3), activation='relu',
                               kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.Conv2D(128, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
         tf.keras.layers.MaxPooling2D(2, 2),
+        tf.keras.layers.Dropout(0.25),
         
+        # Fourth Convolutional Block
+        tf.keras.layers.Conv2D(256, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.Conv2D(256, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.MaxPooling2D(2, 2),
+        tf.keras.layers.Dropout(0.25),
+        
+        # Fifth Convolutional Block
+        tf.keras.layers.Conv2D(512, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.Conv2D(512, (3, 3), activation='relu',
+                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.MaxPooling2D(2, 2),
+        tf.keras.layers.Dropout(0.25),
+        
+        # Fully Connected Layers
         tf.keras.layers.Flatten(),
+        tf.keras.layers.Dense(1024, activation='relu',
+                             kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.Dropout(0.5),
         tf.keras.layers.Dense(512, activation='relu',
                              kernel_regularizer=regularizers.l2(0.001)),
+        tf.keras.layers.BatchNormalization(),
         tf.keras.layers.Dropout(0.3),
         tf.keras.layers.Dense(num_classes, activation='softmax')
     ])
